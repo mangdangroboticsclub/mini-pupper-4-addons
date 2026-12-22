@@ -1,50 +1,14 @@
 # pupperarm / arm2 — UNO Q arm (v10)
 
-This folder is the **v10 (UNO Q) version** of pupperarm. The old firmware is still in `pupperarm/pupper`, `pupperarm/arm`, `pupperarm/common` and `pupperarm/tools`, untouched; use this folder only with the v10 arm.
+![Pupper Arm 6](hardware/arm/pictures/pupper_arm_6.png)
+
+Firmware and hardware for **Pupper Arm 6** (the v10, UNO Q version of pupperarm): a six-joint arm with a dragon-head gripper for the Mini Pupper, built from two MD-300-150 modules.
 
 ## Hardware files
 
 The printable parts (STL), the STEP files of every part and of the assembled arm, the CAD scripts and the UNO Q body are in [`hardware/`](hardware/README.md). The arm's parts are in `hardware/arm/`; the dog body and motor models are kept apart in `hardware/unoq_body/`.
 
-## What changed for the v10 arm
-
-The joints, their axes, `fk()`, `ik_floor()` and the servo mapping `[yaw, sh, flex - sh, roll, pitch + grip/2, pitch - grip/2]` are the same. Only the sizes and limits changed (`common/arm6_kin.h`, `.c`):
-
-| | v4 (old folders) | **v10 (here)** |
-|---|---|---|
-| AX, base turn axis on the body (x, y) | (3.0, 0.9) | **(8.0, 0.9)** |
-| Z0, shoulder axis height | 45.8 | **42.3** |
-| L1, shoulder to elbow | 75 | **66** |
-| L2, elbow to jaw pivot | 60 | **52** |
-| FINGER, jaw pivot to the tip of the upper jaw | 76 | **68** |
-| GRASP, jaw pivot to a good grasp point | 60 | **52** |
-| YR, FLOOR | 23.3, −78.7 | unchanged |
-| yaw | −90 … 90 | **left up to +180; right `arm6_yaw_min(sh)`**: −55 at sh −8, −60 at 0, −55 at 15 and 30, −45 at 45, −30 at 60, −20 at 75, −10 at 90, −5 at 110, straight lines between. A post stands behind the base. These are the CAD turn-sweep values with a 5° margin (check of 2026-12-20). |
-| grip | 8 … 80 | **4 … 80** (the jaws have meshing teeth, shut at about 4) |
-| sh, flex, roll, jaw angle | | unchanged |
-
-Four extra rules are in `arm6_check()`, reported as "would hit the dog". Their numbers are in `common/arm6_kin.h` (`ARM6_PITCH_MAX`, `ARM6_BENT_YAW_*`, `ARM6_OVER_*`):
-
-- **Pointing forward** (|yaw| < 30): the shoulder stays at 5 or more. The v10 arm sits 3.5 mm lower and would touch the display at sh 0.
-- **Head pitch** (pitch = the middle of the two jaws): at most **100** with flex ≤ 90, and at most **75** with flex > 90. Past that, the jaws and horns hit the arm's own ESP32 board. That's why the folded walking pose (Fold away) is now pitch **75** instead of 80, and the Waiter's calm flow is a little lower.
-- **Elbow fully bent with the shoulder low** (flex > 90 and sh < 30): yaw only **−30 … +55**, because the head hangs down next to the cover. This applies to every pose. Picks don't need an exception: the pick poses at the left spot are never that bent, and `test_pick` checks them.
-- **Head over the body** (jaw pivot at |x| < 95 and |y| < 55): the jaw pivot stays above z **64**. The jaws stay above z **28** wherever they are over the body, checked at 9 points from the pivot to the nose (r = 68). This is a little different from your suggestion of "nose tip above 28 whenever the pivot is over the body". With the pivot just inside the front edge (x ≈ 92 … 95), the nose sticks out in the air in front of the face, 40 mm past the body. Your rule refused those poses too, even though the jaws are nowhere near the body. The line check still covers the nose whenever it is over the body, and also catches jaws that reach back over the body from a pivot just outside it.
-
-**The gripper is a dragon head now.** The servo on the ring drives the **lower jaw** (J5, "finger A" = pitch + grip/2). The servo on the inner shaft drives the **upper jaw with the horns** (J6, "finger B" = pitch − grip/2). With roll +90 the horns point up. Calibrate it the same way as before. On the web pages "finger A / B" are the lower / upper jaw.
-
-What that changed in the firmware:
-
-- **Picking happens beside the dog's left front foot.** The shorter arm can't reach the floor in front of the dog any more. Crouched to 50 mm, it reaches a band on its left (x about −50 … 60, y 95 … 125) and a small patch at the front right. The pick spot is now **(10, 115)** (`PICK_SPOT_X/Y` in `pupper/main/moves.h`); the old one was (145, 0). Go get it: the dog turns to face the object and walks up until it is 145 mm ahead. Then it **turns right on the spot** (about 85°), so the object swings round to its left, and steps to the spot. If the object is already beside it, it just steps. Put down sets the object back down at the same spot. On the way down and back up, the arm goes through the Carry pose, because going straight from folded to the left side would sweep the jaws over the display. After closing, it first lifts the object **straight up 45 mm**, then goes to Carry. Going straight to Carry would bring the jaw pivot over the body's front-left corner too low.
-- **The shows** use the same spot. The front shows walk up, turn right, pick, present, then turn back before walking home (or turn the short way round for Waiter and Delivery). **Cartoon** is mirrored: put the object on its **LEFT** side. **Front to back** and the Cartoon toss both go behind the dog **on its left**. The right side can't be used for this, because the post stops the turn at −60. If the dog drifts while walking, the target is pulled back to within ±20 mm forward/back and ±10 mm sideways of the spot. Closer in than that, the wide-open lower jaw would reach the front leg on tall objects.
-- **To the right the turn is small with the arm up** (−7.5 at sh 100). The right-hand poses are smaller now: wave right −6, disco diagonal (−30, sh 55), low right −52, periscope right −6, look right −20. The small right glances in the cartoon gags are −4 … −8, and the toss swings out to the left without first dipping right. *Flex* (biceps) is mirrored to the left. In the show flows, the right half of every swing is squeezed softly in front of the limit (`soft_right()` in `moves.c`). It never touches the limit and has no corners.
-- **Chicken head** goes through a middle pose on the way out and back, because the straight move from folded brushes the display.
-- **Web pages:** v10 sizes in the drawings, yaw slider −60 … 180, grip slider from 4. The pick map shows the new reach and marks the pick spot.
-
-**The turn motor's travel.** The motor turns about ±150° around its middle (minus a 5° margin). With the horn fitted at the middle (yaw 0 = 155), the arm can use −60 … +145. That is why everything behind the dog uses `BEHIND_YAW` = 144 (`moves.h`); +144 is correct until the horn is refitted. The full range −65 … +180 is centred on +57.5°. The horn has 25 teeth (14.4° each), so refit it **4 teeth to the left (57.6°)** to put the whole range inside ±150. Then press **Zero here** on J1 with the arm pointing forward, and raise `BEHIND_YAW` to about 175. The objects then land straight behind the tail. Run `test_show` after changing it.
-
-**About `arm_kin_v10.py`:** `tools/arm_kin_v10_ref.py` is `arm6_kin.py` with the v10 numbers. Its `yaw_min(sh)` joins the CAD points above with straight lines. Your own file uses a step function, and lines through these points are equally safe. `tools/gen_cases.py` makes `cases.txt` from it (fk, ik_floor and yaw_min across the whole shoulder range), and `test_kin` checks the C code against it.
-
----
+## What it is
 
 A Mini Pupper with PUPPER ARM 6 on its back. Two ESP32-S3 boards talk over **ESP-NOW**: the dog decides every move, and the arm board follows.
 
@@ -54,6 +18,8 @@ pupperarm/
   arm/      firmware for the arm board (MP4 ESP32 CORE): 6 motors on any two of CN3..CN6, ESP-NOW follower
   common/   shared: arm6_kin (the arm's kinematics + IK, a C port of arm6_kin.py) and arm_link.h (the protocol)
   tools/    tests that run on a PC (gcc): IK against arm6_kin.py, every dance pose, the pick reach
+  teach/    recorded moves
+  hardware/ the arm's STEP, STL and CAD scripts (hardware/arm) and the UNO Q body models (hardware/unoq_body)
 ```
 
 ## Build and flash
