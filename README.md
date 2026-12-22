@@ -2,6 +2,10 @@
 
 ![Pupper Arm 6](hardware/arm/pictures/pupper_arm_6.png)
 
+
+https://github.com/user-attachments/assets/3b6cd3ad-54d0-4a7c-867d-d6a07d7e3dab
+
+
 Firmware and hardware for **Pupper Arm 6** (the v10, UNO Q version of pupperarm): a six-joint arm with a dragon-head gripper for the Mini Pupper, built from two MD-300-150 modules.
 
 ## Hardware files
