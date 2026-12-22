@@ -1,0 +1,5 @@
+# pupperarm arm board: the same layout as minipupperesp / roboarm (nvs + phy_init where "single app large" has them)
+# Name,   Type, SubType, Offset,   Size,     Flags
+nvs,      data, nvs,     0x9000,   0x6000,
+phy_init, data, phy,     0xf000,   0x1000,
+factory,  app,  factory, 0x10000,  0x400000,

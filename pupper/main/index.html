@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>pupperarm</title>
+<style>
+:root{--bg:#0f1115;--pn:#181b22;--pn2:#20242d;--ln:#2c313c;--tx:#e8eaf0;--mu:#8b93a5;--ac:#ffc83d;--ok:#3ddc84;--bad:#ff5a5a;--blu:#5aa9ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;user-select:none;-webkit-user-select:none}
+header{position:sticky;top:0;z-index:5;background:#0b0d11ee;backdrop-filter:blur(6px);border-bottom:1px solid var(--ln);padding:8px 10px 0}
+.top{display:flex;align-items:center;gap:8px}
+.brand{font-weight:800;letter-spacing:.5px;font-size:16px}.brand b{color:var(--ac)}
+.chips{display:flex;gap:6px;flex:1;flex-wrap:wrap;font-size:12px}
+.chip{padding:2px 8px;border-radius:99px;background:var(--pn2);color:var(--mu);white-space:nowrap}
+.chip.ok{color:#08140d;background:var(--ok)}.chip.bad{color:#fff;background:var(--bad)}.chip.warn{color:#1a1400;background:var(--ac)}
+#stop{background:var(--bad);color:#fff;border:0;border-radius:10px;font-weight:800;padding:8px 14px;font-size:14px}
+nav{display:flex;gap:2px;overflow-x:auto;margin-top:8px}
+nav button{flex:1;background:none;border:0;color:var(--mu);padding:8px 6px 9px;font-weight:600;border-bottom:3px solid transparent;font-size:13px}
+nav button.on{color:var(--tx);border-color:var(--ac)}
+main{padding:10px;max-width:900px;margin:auto}
+section{display:none}section.on{display:block}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:10px;margin-bottom:10px}
+.card h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mu);display:flex;justify-content:space-between;align-items:center}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+button.b{background:var(--pn2);color:var(--tx);border:1px solid var(--ln);border-radius:9px;padding:8px 11px;font-weight:600;font-size:13px}
+button.b:active{transform:scale(.97)}
+button.b.ac{background:var(--ac);color:#1a1400;border-color:var(--ac)}
+button.b.on{background:var(--blu);color:#04101f;border-color:var(--blu)}
+button.b.red{background:#3a1717;border-color:#6b2424;color:#ffb3b3}
+button.b.arm{background:#3a2a07;border-color:var(--ac)}
+button.b.sm{padding:5px 8px;font-size:12px;border-radius:7px}
+.sl{display:grid;grid-template-columns:64px 1fr 52px;gap:8px;align-items:center;margin:5px 0}
+.sl label{color:var(--mu);font-size:12px}.sl output{text-align:right;font-variant-numeric:tabular-nums;font-size:12px}
+input[type=range]{width:100%;accent-color:var(--ac);height:26px}
+input[type=number],input[type=text]{background:var(--pn2);color:var(--tx);border:1px solid var(--ln);border-radius:7px;padding:6px;width:74px;font-size:13px}
+canvas{display:block;width:100%;background:#0b0d11;border-radius:10px;touch-action:none}
+.mu{color:var(--mu);font-size:12px}.msg{min-height:18px;font-size:12px;color:var(--mu);margin-top:6px}
+.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tile{background:var(--pn2);border:1px solid var(--ln);border-radius:10px;padding:10px;text-align:left;color:var(--tx)}
+.tile b{display:block;font-size:14px}.tile span{display:block;color:var(--mu);font-size:11.5px;margin-top:3px}
+.tile.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac) inset}
+.bar{height:6px;background:var(--pn2);border-radius:9px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--ac);width:0}
+table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+th{color:var(--mu);font-weight:600;text-align:left;padding:4px 3px;border-bottom:1px solid var(--ln)}
+td{padding:4px 3px;border-bottom:1px solid #222631;white-space:nowrap}
+td input[type=range]{height:22px;min-width:90px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px}.kv div:nth-child(odd){color:var(--mu)}
+.big{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 7px;border-radius:99px;background:var(--pn2);font-size:11px;color:var(--mu)}
+.steps{margin:6px 0 0 18px;padding:0;color:var(--mu);font-size:12.5px}.steps li{margin:3px 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand">pupper<b>arm</b></div>
+    <div class="chips"><span id="cLink" class="chip">arm: -</span><span id="cMode" class="chip">-</span><span id="cArm" class="chip" style="cursor:pointer" onclick="armCmd('enable')" title="tap: enable the arm">-</span></div>
+    <button id="stop" onclick="allStop()">STOP</button>
+  </div>
+  <nav id="nav">
+    <button data-t="drive" class="on">Drive</button><button data-t="arm">Arm</button><button data-t="pick">Pick</button>
+    <button data-t="dance">Dance</button><button data-t="studio">Studio</button><button data-t="link">Link</button>
+  </nav>
+</header>
+<main>
+
+<!-- ================= DRIVE ================= -->
+<section id="drive" class="on">
+  <div class="card" style="border-color:#6b5a14">
+    <h3>One-button shows <span class="pill" id="showTxt">ready</span></h3>
+    <div class="list" id="showList"></div>
+    <div class="row" style="gap:10px;margin-top:8px">
+      <button class="b red" onclick="allStop()">Stop</button>
+      <button class="b" onclick="pickCtl('drop')">Put down</button>
+    </div>
+    <div class="grid2" style="margin-top:8px">
+      <div class="sl"><label>Object</label><input type="range" id="shD" min="10" max="60" value="25"><output id="shDO">25 cm</output></div>
+      <div class="sl"><label>Its height</label><input type="range" id="shH" min="5" max="80" value="30"><output id="shHO">30 mm</output></div>
+      <div class="sl"><label>Grip</label><input type="range" id="sqz" min="200" max="1200" step="50" value="750"><output id="sqzO">750 mA</output></div>
+    </div>
+    <div class="bar"><i id="showBar"></i></div>
+    <div class="msg" id="showMsg">Put a small light thing (2–5 cm wide) straight in front of the dog, this far from its face (Cartoon: on its LEFT side, this far from its legs), and tap a show. Each one: hello → walks up → turns so it is beside its left front foot → picks it up → keeps it in the hand to the end → back to the start → its own ending. Put down lets go (beside its left front foot).</div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Drive <span class="row"><button class="b sm" id="bWalk" onclick="toggleWalk()">Walk: off</button><button class="b sm" onclick="api('mode?m=stand')">Stand</button><button class="b sm red" onclick="api('mode?m=limp')">Limp</button></span></h3>
+      <canvas id="joy" height="240"></canvas>
+      <div class="row" style="margin-top:8px"><label class="mu"><input type="checkbox" id="strafe"> left/right = sidestep (off = turn)</label></div>
+      <div class="sl"><label>Height</label><input type="range" id="height" min="45" max="85" step="1" value="70"><output id="heightO">70</output></div>
+      <div class="msg" id="driveMsg"></div>
+    </div>
+    <div class="card">
+      <h3>Arm show-off <button class="b sm" onclick="api('anim?i=-1')">Stop</button></h3>
+      <div class="list" id="animList"></div>
+      <div class="row" style="margin-top:8px">
+        <button class="b sm" onclick="armCmd('home')">Fold away</button><button class="b sm" onclick="armCmd('carry')">Carry</button>
+        <button class="b sm" onclick="armCmd('enable')">Enable arm</button><button class="b sm red" onclick="armCmd('limp')">Arm limp</button>
+      </div>
+      <p class="mu">Animations run on the arm while the dog walks, stands or turns. Start walking first, then pick one.</p>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Body pose (standing) <button class="b sm" onclick="bodyReset()">Reset</button></h3>
+    <div class="grid2">
+      <div>
+        <div class="sl"><label>Forward</label><input type="range" class="body" data-k="x" min="-25" max="25" value="0"><output>0</output></div>
+        <div class="sl"><label>Left</label><input type="range" class="body" data-k="y" min="-25" max="25" value="0"><output>0</output></div>
+        <div class="sl"><label>Up</label><input type="range" class="body" data-k="z" min="-25" max="15" value="0"><output>0</output></div>
+      </div>
+      <div>
+        <div class="sl"><label>Roll</label><input type="range" class="body" data-k="r" min="-15" max="15" value="0"><output>0</output></div>
+        <div class="sl"><label>Pitch</label><input type="range" class="body" data-k="p" min="-15" max="15" value="0"><output>0</output></div>
+        <div class="sl"><label>Yaw</label><input type="range" class="body" data-k="w" min="-15" max="15" value="0"><output>0</output></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ARM ================= -->
+<section id="arm">
+  <div class="card">
+    <h3>Arm <span class="row">
+      <button class="b sm ac" onclick="armCmd('enable')">Enable</button><button class="b sm" onclick="armCmd('hold')">Hold</button>
+      <button class="b sm red" onclick="armCmd('limp')">Limp</button></span></h3>
+    <div class="row">
+      <button class="b sm" onclick="armCmd('home')">Fold away</button><button class="b sm" onclick="armCmd('carry')">Carry</button>
+      <button class="b sm" onclick="armCmd('step')">STEP pose</button><button class="b sm" onclick="armCmd('ref')">Reference</button>
+      <span class="mu" id="armModeTxt"></span>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Side view <span class="pill">grey = target · yellow = measured</span></h3>
+      <canvas id="side" height="300"></canvas>
+    </div>
+    <div class="card">
+      <h3>Top view · tap to reach <span class="pill">x forward · y left</span></h3>
+      <canvas id="top" height="300"></canvas>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Inverse kinematics <span class="row"><label class="mu"><input type="checkbox" id="ikLive" checked> live</label><button class="b sm ac" onclick="sendIK(true)">Go</button></span></h3>
+      <div class="sl"><label>x fwd</label><input type="range" class="ik" id="ik_x" min="-120" max="260" value="150"><output>150</output></div>
+      <div class="sl"><label>y left</label><input type="range" class="ik" id="ik_y" min="-220" max="220" value="-22"><output>-22</output></div>
+      <div class="sl"><label>z up</label><input type="range" class="ik" id="ik_z" min="-100" max="200" value="40"><output>40</output></div>
+      <div class="sl"><label>down°</label><input type="range" class="ik" id="ik_down" min="-30" max="90" value="30"><output>30</output></div>
+      <div class="sl"><label>grip°</label><input type="range" class="ik" id="ik_grip" min="4" max="80" value="30"><output>30</output></div>
+      <div class="msg" id="ikMsg">The point between the fingers (60 mm out) goes to x y z. The floor is checked for the height the dog stands at.</div>
+    </div>
+    <div class="card">
+      <h3>Joints <span class="row"><label class="mu"><input type="checkbox" id="jLive" checked> live</label><button class="b sm ac" onclick="sendJoints(true)">Go</button></span></h3>
+      <div class="sl"><label>yaw</label><input type="range" class="jt" data-i="0" data-k="yaw" min="-60" max="180" value="0"><output>0</output></div>
+      <div class="sl"><label>shoulder</label><input type="range" class="jt" data-i="1" data-k="sh" min="-8" max="110" value="100"><output>100</output></div>
+      <div class="sl"><label>elbow</label><input type="range" class="jt" data-i="2" data-k="flex" min="15" max="105" value="105"><output>105</output></div>
+      <div class="sl"><label>roll</label><input type="range" class="jt" data-i="3" data-k="roll" min="-90" max="90" value="90"><output>90</output></div>
+      <div class="sl"><label>pitch</label><input type="range" class="jt" data-i="4" data-k="pitch" min="-70" max="140" value="80"><output>80</output></div>
+      <div class="sl"><label>grip</label><input type="range" class="jt" data-i="5" data-k="grip" min="4" max="80" value="10"><output>10</output></div>
+      <div class="msg" id="jMsg"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PICK ================= -->
+<section id="pick">
+  <div class="grid2">
+    <div class="card">
+      <h3>Tap where the thing is <span class="pill">grid 10 cm · dog faces up</span></h3>
+      <canvas id="map" height="380"></canvas>
+    </div>
+    <div class="card">
+      <h3>Pick up</h3>
+      <div class="sl"><label>Height</label><input type="range" id="objH" min="5" max="80" value="30"><output id="objHO">30</output></div>
+      <div class="mu" style="margin:-2px 0 6px 72px">mm, how tall the thing is (it grabs it halfway up, at least 20 mm above the floor)</div>
+      <div class="row"><label class="mu"><input type="checkbox" id="assist"> Assist: stop above it, I nudge, then Grab</label></div>
+      <div class="row" style="margin-top:8px">
+        <button class="b ac" onclick="pickGo()">Go get it</button><button class="b" onclick="pickCtl('grab')">Grab</button>
+        <button class="b" onclick="pickCtl('drop')">Put down</button><button class="b red" onclick="pickCtl('cancel')">Cancel</button>
+      </div>
+      <div class="big" id="pickState" style="margin-top:10px;font-size:20px">-</div>
+      <div class="msg" id="pickMsg">Put the dog on the floor, tap the object on the map. It turns, walks up, turns right so the object is beside its left front foot, crouches and reaches (v10 arm: the floor in front is out of reach).</div>
+      <h3 style="margin-top:12px">Nudge the fingers</h3>
+      <div class="row">
+        <button class="b sm" onclick="nudge(5,0,0)">fwd +5</button><button class="b sm" onclick="nudge(-5,0,0)">back −5</button>
+        <button class="b sm" onclick="nudge(0,5,0)">left +5</button><button class="b sm" onclick="nudge(0,-5,0)">right −5</button>
+        <button class="b sm" onclick="nudge(0,0,5)">up +5</button><button class="b sm" onclick="nudge(0,0,-5)">down −5</button>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Odometry (how far the dog thinks it walked) <button class="b sm" onclick="api('odo?reset=1')">Reset</button></h3>
+    <div class="row"><span class="mu">walk scale</span><input type="number" id="odoF" step="0.05" min="0.3" max="2"><span class="mu">turn scale</span><input type="number" id="odoT" step="0.05" min="0.3" max="2"><button class="b sm" onclick="api('odo?f='+odoF.value+'&t='+odoT.value)">Save</button><span class="mu" id="odoTxt"></span></div>
+    <p class="mu">If it stops short of the object, raise walk scale; if it turns too far, lower turn scale. 1.0 = what the gait commands.</p>
+  </div>
+</section>
+
+<!-- ================= DANCE ================= -->
+<section id="dance">
+  <div class="card">
+    <h3>Dances with the arm <button class="b sm" onclick="api('mode?m=stand')">Stop</button></h3>
+    <div class="list" id="danceList"></div>
+    <div class="bar"><i id="danceBar"></i></div>
+    <div class="msg" id="danceMsg">Enable the arm first (Arm tab). Each dance starts from the stand and ends there.</div>
+  </div>
+</section>
+
+<!-- ================= STUDIO ================= -->
+<section id="studio">
+  <div class="card">
+    <h3>Dog servos <span class="row"><button class="b sm" id="bStudio" onclick="toggleStudio()">Studio: off</button>
+      <button class="b sm ac" onclick="studio('save=1')">Save offsets</button><button class="b sm" onclick="studio('reload=1')">Reload</button></span></h3>
+    <p class="mu">Studio on: the dog stands and each slider adds a test angle to one servo. Offsets are the same NVS values as minipupperesp, so your calibration carries over.</p>
+    <div style="overflow-x:auto"><table id="svTab"><thead><tr><th>#</th><th>leg</th><th>cmd°</th><th>meas°</th><th>offset°</th><th>test°</th><th>mA</th><th>°C</th></tr></thead><tbody></tbody></table></div>
+    <div class="msg" id="svMsg"></div>
+  </div>
+  <div class="card">
+    <h3>Arm motors <span class="row"><button class="b sm" onclick="armCal('getcal')">Read calibration</button></span></h3>
+    <div style="overflow-x:auto"><table id="amTab"><thead><tr><th>motor</th><th>raw°</th><th>mA</th><th>°C</th><th>jog motor (raw)</th><th></th><th></th></tr></thead><tbody></tbody></table></div>
+    <p class="mu">Fitting a horn: Enable the arm, press <b>To middle 155</b> on that motor (tap twice; it moves slowly), then put the horn on in the right position (see calibration.png). Take the horn off first if the arm could hit something.</p>
+    <h3 style="margin-top:12px">Joints J1..J6</h3>
+    <div style="overflow-x:auto"><table id="ajTab"><thead><tr><th>joint</th><th>motor</th><th>sign</th><th>zero°</th><th>jog joint</th><th></th></tr></thead><tbody></tbody></table></div>
+    <div class="row" style="margin-top:10px">
+      <span class="mu">motor for J1..J6</span><input type="text" id="mapIn" maxlength="6" style="width:80px" placeholder="123456"><button class="b sm" onclick="setMap()">Set map</button>
+      <button class="b sm arm" id="bZero" onclick="twoTap(this,()=>armCal('zero'))">Set ALL zeros (arm in reference pose)</button>
+      <button class="b sm red" id="bReset" onclick="twoTap(this,()=>armCal('reset'))">Reset calibration</button>
+      <button class="b sm" onclick="twoTap(this,()=>armCal('swap'))">Swap base / wrist connector</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <span class="mu">arm mA</span><input type="number" id="curA" step="50" min="100" max="2000"><span class="mu">finger mA</span><input type="number" id="curG" step="25" min="50" max="1000">
+      <button class="b sm" onclick="armCal('current&a='+curA.value+'&g='+curG.value)">Set</button>
+      <span class="mu">speed %</span><input type="number" id="spd" step="10" min="10" max="200"><button class="b sm" onclick="armCal('speed&p='+spd.value)">Set</button>
+    </div>
+    <div class="msg" id="calMsg"></div>
+    <h3 style="margin-top:12px">Calibrating the arm (once)</h3>
+    <ol class="steps">
+      <li>Arm limp. <b>Wiggle</b> motors 1..6 and note which joint moves. Type the motor for J1 yaw, J2 shoulder, J3 elbow horn, J4 roll, J5 finger A, J6 finger B, then <b>Set map</b>.</li>
+      <li>Pose the arm by hand in the <b>reference pose</b>: pointing straight forward, upper arm vertical, forearm level, wrist roll so the finger pivot axis is horizontal, both fingers straight forward and closed.</li>
+      <li><b>Set ALL zeros</b> (tap twice). Enable, then jog each joint +5: if it turns the wrong way, <b>Flip</b> it (the zero is kept).</li>
+      <li>Fix one joint later with <b>Zero here</b> while that joint sits at its reference angle.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= LINK ================= -->
+<section id="link">
+  <div class="grid2">
+    <div class="card">
+      <h3>ESP-NOW round trip</h3>
+      <div class="big" id="rtt">-</div><div class="mu" id="rttMM"></div>
+      <canvas id="rttCv" height="120" style="margin-top:8px"></canvas>
+      <p class="mu">Dog → arm → dog, measured with PING/PONG every 0.5 s. One-way delay is about half of this.</p>
+    </div>
+    <div class="card"><h3>Link and arm</h3><div class="kv" id="linkKv"></div></div>
+  </div>
+  <div class="card">
+    <h3>Wi-Fi router</h3>
+    <div class="kv" id="wifiKv"></div>
+    <div class="row" style="margin-top:10px"><span class="mu">router name</span><input type="text" id="wSs" style="width:150px" maxlength="32">
+      <span class="mu">password</span><input type="password" id="wSp" style="width:150px" maxlength="64" placeholder="(unchanged if empty)">
+      <button class="b sm ac" onclick="twoTap(this,saveWifi)">Save &amp; restart</button></div>
+    <p class="mu">The hotspot <b>192.168.4.1</b> always stays on. With a router, the page is also at the router address (shown on the screen), and the arm follows the router's channel by itself. Empty name = hotspot only (best for the arm link).</p>
+  </div>
+</section>
+</main>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id), D2R=Math.PI/180;
+let S=null, moves=null, tab='drive', lastErr=0;
+/* ---------- requests ---------- */
+async function api(path){
+  try{const r=await fetch('/api/'+path,{cache:'no-store'});const j=await r.json();return j;}
+  catch(e){return {ok:false,why:'no answer'}}
+}
+/* latest-wins channel: at most one request in flight, the newest waiting one goes next */
+function chan(){let busy=false,next=null;return function send(url,cb){next=[url,cb];if(busy)return;
+  (async function run(){busy=true;while(next){const [u,c]=next;next=null;const j=await api(u);if(c)c(j);}busy=false;})();}}
+const chJoy=chan(),chArm=chan(),chBody=chan(),chH=chan(),chSv=chan();
+function armCmd(c){api('armcmd?c='+c).then(j=>{if(j&&j.ok===false&&j.why)flash('jMsg',j.why,true)})}
+function armCal(c){api('armcal?c='+c).then(()=>setTimeout(()=>api('armcal?c=getcal'),300))}
+function allStop(){api('mode?m=stand');api('armcmd?c=stop');stopJoy();}
+function flash(id,t,bad){const e=$(id);if(!e)return;e.textContent=t;e.className='msg '+(bad?'bad':'ok')}
+function twoTap(btn,fn){if(btn.dataset.arm){delete btn.dataset.arm;btn.classList.remove('ac');fn();return}
+  btn.dataset.arm=1;btn.classList.add('ac');const t=btn.textContent;btn.textContent='Tap again to confirm';
+  setTimeout(()=>{delete btn.dataset.arm;btn.classList.remove('ac');btn.textContent=t},3000);}
+/* ---------- tabs ---------- */
+$('nav').onclick=e=>{const t=e.target.dataset.t;if(!t)return;tab=t;
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));fitAll();draw();};
+/* ---------- canvases ---------- */
+function fit(cv){const r=window.devicePixelRatio||1,w=cv.clientWidth,h=+cv.getAttribute('height');
+  if(cv.width!==Math.round(w*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r);cv.style.height=h+'px'}
+  const c=cv.getContext('2d');c.setTransform(r,0,0,r,0,0);return {c,w,h};}
+function fitAll(){['joy','side','top','map','rttCv'].forEach(id=>{const c=$(id);if(c.offsetParent)fit(c)})}
+window.addEventListener('resize',()=>{fitAll();draw()});
+
+/* ---------- the arm's kinematics (arm6_kin.c) ---------- */
+const G={AX:8,AY:.9,Z0:42.3,L1:66,L2:52,YR:23.3,F:68,GR:52};   /* v10 (UNO Q) */
+function outPt(y,u,lat,w){const c=Math.cos(y),s=Math.sin(y);return [G.AX+u*c-lat*s,G.AY+u*s+lat*c,G.Z0+w]}
+function fk(p,pitch,r){const y=p[0]*D2R,t1=-p[1]*D2R,t2=(-p[1]+p[2])*D2R;
+  const eu=G.L1*Math.cos(t1),ew=-G.L1*Math.sin(t1),pu=eu+G.L2*Math.cos(t2),pw=ew-G.L2*Math.sin(t2);
+  const rr=p[3]*D2R,pp=pitch*D2R,fa=Math.cos(pp),fd=Math.sin(pp)*Math.sin(rr),fs=Math.sin(pp)*Math.cos(rr);
+  const du=fa*Math.cos(t2)-fd*Math.sin(t2),dw=-fa*Math.sin(t2)-fd*Math.cos(t2);
+  return {sh:outPt(y,0,-G.YR,0),el:outPt(y,eu,-G.YR,ew),pv:outPt(y,pu,-G.YR,pw),pt:outPt(y,pu+r*du,-G.YR+r*fs,pw+r*dw)};}
+function armPts(p){const a=fk(p,p[4]+p[5]/2,G.F),b=fk(p,p[4]-p[5]/2,G.F),g=fk(p,p[4],G.GR);
+  return {base:[G.AX,G.AY,14],sh:a.sh,el:a.el,pv:a.pv,ta:a.pt,tb:b.pt,gr:g.pt};}
+const floorZ=()=>-78.7-((S?S.height:70)-70);
+
+/* side view: x right, z up.  top view: x up, y left */
+function view(cv,kind){const {c,w,h}=fit(cv);let sc,ox,oy,P;
+  if(kind==='side'){sc=Math.min(w/420,h/320);ox=w/2-60*sc;oy=h*.62;P=q=>[ox+q[0]*sc,oy-q[2]*sc];}
+  else{sc=Math.min(w/460,h/400);ox=w/2;oy=h*.66;P=q=>[ox-q[1]*sc,oy-q[0]*sc];}
+  return {c,w,h,sc,P,inv:(px,py)=>kind==='side'?[(px-ox)/sc,(oy-py)/sc]:[(oy-py)/sc,(ox-px)/sc]};}
+function line(c,P,pts,col,lw){c.strokeStyle=col;c.lineWidth=lw;c.lineCap='round';c.lineJoin='round';c.beginPath();
+  pts.forEach((q,i)=>{const [x,y]=P(q);i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();}
+function rect(c,P,a,b,fill,stroke){const [x1,y1]=P(a),[x2,y2]=P(b);c.fillStyle=fill;c.fillRect(Math.min(x1,x2),Math.min(y1,y2),Math.abs(x2-x1),Math.abs(y2-y1));
+  if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.strokeRect(Math.min(x1,x2),Math.min(y1,y2),Math.abs(x2-x1),Math.abs(y2-y1))}}
+function drawArm(c,P,p,col,lw,ghost){const q=armPts(p);
+  line(c,P,[q.base,[q.base[0],q.base[1],G.Z0],q.sh],ghost?'#555c6b':'#9aa3b5',lw*.8);
+  line(c,P,[q.sh,q.el,q.pv],col,lw);line(c,P,[q.pv,q.ta],col,lw*.6);line(c,P,[q.pv,q.tb],col,lw*.6);
+  if(!ghost){[q.sh,q.el,q.pv].forEach(z=>{const [x,y]=P(z);c.fillStyle='#0b0d11';c.beginPath();c.arc(x,y,3.5,0,7);c.fill();c.strokeStyle=col;c.lineWidth=1.5;c.stroke()});
+    const [gx,gy]=P(q.gr);c.fillStyle=col;c.beginPath();c.arc(gx,gy,3,0,7);c.fill();}}
+function grid(c,w,h,P,step,kind){c.strokeStyle='#1a1e27';c.lineWidth=1;for(let v=-600;v<=600;v+=step){
+  const a=kind==='side'?P([v,0,-600]):P([-600,v,0]),b=kind==='side'?P([v,0,600]):P([600,v,0]);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();
+  const d=kind==='side'?P([-600,0,v]):P([v,-600,0]),e=kind==='side'?P([600,0,v]):P([v,600,0]);c.beginPath();c.moveTo(d[0],d[1]);c.lineTo(e[0],e[1]);c.stroke();}}
+function dogSide(c,P){const fz=floorZ();rect(c,P,[-500,0,fz],[600,0,fz-40],'#151821');line(c,P,[[-500,0,fz],[600,0,fz]],'#3a4150',1.5);
+  [[-59,1],[59,1]].forEach(([x])=>{line(c,P,[[x,0,-5],[x+8,0,(fz-5)/2],[x,0,fz]],'#4a5263',5)});
+  rect(c,P,[-76,0,-12],[91,0,13.9],'#2a2f3a','#454d5e');rect(c,P,[59,0,13.9],[91,0,28.7],'#232733','#454d5e');}
+function dogTop(c,P){[[59,49.5],[59,-49.5],[-59,49.5],[-59,-49.5]].forEach(q=>{const [x,y]=P([q[0],q[1],0]);c.fillStyle='#4a5263';c.beginPath();c.arc(x,y,7,0,7);c.fill()});
+  rect(c,P,[-76,-41,0],[91,41,0],'#2a2f3a','#454d5e');rect(c,P,[59,-41,0],[91,41,0],'#232733','#454d5e');
+  const [hx,hy]=P([112,0,0]);c.fillStyle='#8b93a5';c.font='11px system-ui';c.textAlign='center';c.fillText('front',hx,hy-4);}
+function armPose(which){if(!S||!S.arm)return null;const a=S.arm;if(which==='target')return a.target;return a.online?a.meas:null}
+function drawSide(){const cv=$('side');if(!cv.offsetParent)return;const v=view(cv,'side');const {c,w,h,P}=v;c.clearRect(0,0,w,h);
+  grid(c,w,h,P,50,'side');dogSide(c,P);const t=armPose('target'),m=armPose('meas');
+  if(t)drawArm(c,P,t,'#555c6b',5,true);if(m)drawArm(c,P,m,'#ffc83d',6,false);
+  if(ikMark){const [x,y]=P(ikMark);c.strokeStyle=ikMark.bad?'#ff5a5a':'#5aa9ff';c.lineWidth=2;c.beginPath();c.arc(x,y,7,0,7);c.stroke();}
+  c.fillStyle='#8b93a5';c.font='11px system-ui';c.textAlign='left';c.fillText('floor '+floorZ().toFixed(0)+' mm',8,h-8);}
+let ikMark=null;
+function drawTop(){const cv=$('top');if(!cv.offsetParent)return;const v=view(cv,'top');const {c,w,h,P}=v;c.clearRect(0,0,w,h);
+  grid(c,w,h,P,50,'top');dogTop(c,P);const t=armPose('target'),m=armPose('meas');
+  if(t)drawArm(c,P,t,'#555c6b',5,true);if(m)drawArm(c,P,m,'#ffc83d',6,false);
+  if(ikMark){const [x,y]=P(ikMark);c.strokeStyle=ikMark.bad?'#ff5a5a':'#5aa9ff';c.lineWidth=2;c.beginPath();c.arc(x,y,7,0,7);c.stroke();
+    c.beginPath();c.moveTo(x-11,y);c.lineTo(x+11,y);c.moveTo(x,y-11);c.lineTo(x,y+11);c.stroke();}}
+
+/* ---------- arm: IK + joints ---------- */
+let touchJ=0,touchIK=0;
+document.querySelectorAll('.ik').forEach(s=>{s.oninput=()=>{s.nextElementSibling.value=s.value;touchIK=Date.now();if($('ikLive').checked)sendIK(false)}});
+document.querySelectorAll('.jt').forEach(s=>{s.oninput=()=>{s.nextElementSibling.value=s.value;touchJ=Date.now();if($('jLive').checked)sendJoints(false)}});
+function sendIK(slow){const g=k=>$('ik_'+k).value;const q=[+g('x'),+g('y'),+g('z')];ikMark=q;touchJ=0;
+  chArm('armxyz?x='+g('x')+'&y='+g('y')+'&z='+g('z')+'&down='+g('down')+'&grip='+g('grip')+'&ms='+(slow?900:250),j=>{
+    ikMark=q;ikMark.bad=!j.ok;if(j.ok){flash('ikMsg','reached: yaw '+j.pose[0].toFixed(0)+' sh '+j.pose[1].toFixed(0)+' elbow '+j.pose[2].toFixed(0)+' pitch '+j.pose[4].toFixed(0)+(Math.abs(j.pose[4]-g('down'))>2?' (finger angle changed to fit)':''));
+      setJointSliders(j.pose);} else flash('ikMsg','cannot: '+(j.why||'?'),true);draw();});}
+function sendJoints(slow){let q='';document.querySelectorAll('.jt').forEach(s=>q+='&'+s.dataset.k+'='+s.value);
+  chArm('arm?ms='+(slow?900:200)+q,j=>{if(j.ok)flash('jMsg','sent');else flash('jMsg','refused: '+(j.why||'?'),true)});}
+function setJointSliders(p){document.querySelectorAll('.jt').forEach(s=>{s.value=Math.round(p[+s.dataset.i]);s.nextElementSibling.value=s.value})}
+function topTap(e){const cv=$('top'),r=cv.getBoundingClientRect(),v=view(cv,'top');const [x,y]=v.inv(e.clientX-r.left,e.clientY-r.top);
+  $('ik_x').value=Math.round(x);$('ik_y').value=Math.round(y);['x','y'].forEach(k=>$('ik_'+k).nextElementSibling.value=$('ik_'+k).value);
+  touchIK=Date.now();sendIK(e.type==='pointerdown');}
+$('top').addEventListener('pointerdown',e=>{$('top').setPointerCapture(e.pointerId);topTap(e)});
+$('top').addEventListener('pointermove',e=>{if(e.buttons)topTap(e)});
+$('side').addEventListener('pointerdown',e=>sideTap(e));$('side').addEventListener('pointermove',e=>{if(e.buttons)sideTap(e)});
+function sideTap(e){const cv=$('side'),r=cv.getBoundingClientRect(),v=view(cv,'side');const [x,z]=v.inv(e.clientX-r.left,e.clientY-r.top);
+  $('ik_x').value=Math.round(x);$('ik_z').value=Math.round(z);['x','z'].forEach(k=>$('ik_'+k).nextElementSibling.value=$('ik_'+k).value);sendIK(false);}
+
+/* ---------- drive ---------- */
+let joy={on:false,x:0,y:0},joyT=null,walkOn=false;
+function joyDraw(){const cv=$('joy');if(!cv.offsetParent)return;const {c,w,h}=fit(cv),R=Math.min(w,h)/2-14,cx=w/2,cy=h/2;c.clearRect(0,0,w,h);
+  c.strokeStyle='#2c313c';c.lineWidth=2;c.beginPath();c.arc(cx,cy,R,0,7);c.stroke();c.beginPath();c.moveTo(cx-R,cy);c.lineTo(cx+R,cy);c.moveTo(cx,cy-R);c.lineTo(cx,cy+R);c.stroke();
+  c.fillStyle='#8b93a5';c.font='11px system-ui';c.textAlign='center';c.fillText('forward',cx,cy-R-3);c.fillText($('strafe').checked?'← sidestep →':'↺ turn ↻',cx,cy+R+12);
+  const kx=cx+joy.x*R,ky=cy-joy.y*R;c.fillStyle=joy.on?'#ffc83d':'#3a4150';c.beginPath();c.arc(kx,ky,26,0,7);c.fill();}
+function joyAt(e){const cv=$('joy'),r=cv.getBoundingClientRect(),R=Math.min(r.width,r.height)/2-14;let x=(e.clientX-r.left-r.width/2)/R,y=-(e.clientY-r.top-r.height/2)/R;
+  const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}joy.x=x;joy.y=y;joyDraw();}
+function joySend(){const dz=v=>Math.abs(v)<.08?0:v;const x=dz(joy.x),y=dz(joy.y);const vx=(y*200).toFixed(0);
+  const q=$('strafe').checked?'vx='+vx+'&vy='+(-x*120).toFixed(0)+'&wz=0':'vx='+vx+'&vy=0&wz='+(-x*1.5).toFixed(2);chJoy('joy?'+q);}
+$('joy').addEventListener('pointerdown',e=>{$('joy').setPointerCapture(e.pointerId);joy.on=true;joyAt(e);
+  if(!walkOn){walkOn=true;api('mode?m=walk')}joySend();clearInterval(joyT);joyT=setInterval(joySend,100);});
+$('joy').addEventListener('pointermove',e=>{if(joy.on)joyAt(e)});
+function stopJoy(){joy={on:false,x:0,y:0};clearInterval(joyT);joyT=null;chJoy('joy?vx=0&vy=0&wz=0');joyDraw();}
+['pointerup','pointercancel','lostpointercapture'].forEach(n=>$('joy').addEventListener(n,()=>{if(joy.on)stopJoy()}));
+$('strafe').onchange=joyDraw;
+function toggleWalk(){walkOn=!(S&&S.mode===1);api('mode?m='+(walkOn?'walk':'walkoff'))}
+$('height').oninput=()=>{$('heightO').value=$('height').value;touchH=Date.now();chH('height?h='+$('height').value)};let touchH=0,touchB=0;
+document.querySelectorAll('.body').forEach(s=>s.oninput=()=>{s.nextElementSibling.value=s.value;touchB=Date.now();sendBody()});
+function sendBody(){let q='';document.querySelectorAll('.body').forEach(s=>q+='&'+s.dataset.k+'='+s.value);chBody('body?'+q.slice(1))}
+function bodyReset(){document.querySelectorAll('.body').forEach(s=>{s.value=0;s.nextElementSibling.value=0});sendBody()}
+
+/* ---------- pick ---------- */
+let obj=null;
+$('objH').oninput=()=>$('objHO').value=$('objH').value;
+function mapView(){const cv=$('map');const {c,w,h}=fit(cv);const sc=Math.min(w,h)/760;const ox=w/2,oy=h*.62;
+  return {c,w,h,sc,P:q=>[ox-q[1]*sc,oy-q[0]*sc],inv:(px,py)=>[(oy-py)/sc,(ox-px)/sc]};}
+function drawMap(){const cv=$('map');if(!cv.offsetParent)return;const {c,w,h,sc,P}=mapView();c.clearRect(0,0,w,h);
+  c.strokeStyle='#1a1e27';c.lineWidth=1;for(let v=-1000;v<=1000;v+=100){let a=P([v,-1000]),b=P([v,1000]);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();
+    a=P([-1000,v]);b=P([1000,v]);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();}
+  /* where the arm can pick from the floor (crouched), v10: beside its left (it picks at 10,115) and a small patch
+   * front-right; the floor in front is out of reach (tools/band.c) */
+  rect(c,P,[-50,95,0],[60,125,0],'#3ddc8433');rect(c,P,[45,-75,0],[75,-100,0],'#3ddc8422');
+  {const [x,y]=P([10,115]);c.strokeStyle='#3ddc84';c.lineWidth=1.5;c.beginPath();c.arc(x,y,5,0,7);c.stroke();}
+  dogTop(c,P);const t=armPose('meas')||armPose('target');if(t)drawArm(c,P,t,'#ffc83d',3,false);
+  if(S&&S.pick>0&&S.pick<15){const [x,y]=P([S.obj[0],S.obj[1]]);c.fillStyle='#ffc83d';c.beginPath();c.arc(x,y,9,0,7);c.fill();
+    c.fillStyle='#1a1400';c.font='bold 10px system-ui';c.textAlign='center';c.fillText('obj',x,y+3);}
+  else if(obj){const [x,y]=P(obj);c.strokeStyle='#5aa9ff';c.lineWidth=2.5;c.beginPath();c.arc(x,y,10,0,7);c.stroke();
+    c.fillStyle='#5aa9ff';c.font='12px system-ui';c.textAlign='left';c.fillText(Math.round(Math.hypot(obj[0],obj[1])/10)+' cm',x+14,y+4);}
+  c.fillStyle='#8b93a5';c.font='11px system-ui';c.textAlign='left';c.fillText('green = where it can reach the floor (it picks at the ring, beside its left front foot)',8,h-8);}
+$('map').addEventListener('pointerdown',e=>{const r=$('map').getBoundingClientRect(),v=mapView();obj=v.inv(e.clientX-r.left,e.clientY-r.top).map(Math.round);
+  flash('pickMsg','object at '+obj[0]+' mm ahead, '+obj[1]+' mm left. Go get it?');drawMap();});
+function pickGo(){if(!obj){flash('pickMsg','tap the object on the map first',true);return}
+  api('pick?x='+obj[0]+'&y='+obj[1]+'&h='+$('objH').value+'&assist='+($('assist').checked?1:0));obj=null;}
+function pickCtl(c){api('pickctl?c='+c)}
+function nudge(x,y,z){api('pickctl?c=nudge&dx='+x+'&dy='+y+'&dz='+z)}
+
+/* ---------- dance + anims ---------- */
+async function loadMoves(){const j=await api('moves');if(!j||!j.dances){setTimeout(loadMoves,2000);return}moves=j;
+  $('danceList').innerHTML=j.dances.map((d,i)=>`<button class="tile" data-i="${i}" onclick="api('dance?i=${i}')"><b>${d.name}</b><span>${d.desc}</span><span>${d.len.toFixed(1)} s</span></button>`).join('');
+  if(j.shows)$('showList').innerHTML=j.shows.map((d,i)=>`<button class="tile" data-i="${i}" onclick="runShow(${i})"><b>▶ ${d.name}</b><span>${d.desc}</span></button>`).join('');
+  $('animList').innerHTML=j.anims.map((d,i)=>`<button class="tile" data-i="${i}" onclick="api('anim?i=${i}')"><b>${d.name}</b><span>${d.desc}</span></button>`).join('');}
+
+/* ---------- studio ---------- */
+const LEG=['','FR abd','FR hip','FR knee','FL abd','FL hip','FL knee','RR abd','RR hip','RR knee','RL abd','RL hip','RL knee'];
+const JN=['J1 yaw','J2 shoulder','J3 elbow','J4 roll','J5 finger A','J6 finger B'];
+function buildStudio(){let h='';for(let i=1;i<=12;i++)h+=`<tr><td>${i}</td><td>${LEG[i]}</td><td id="sc${i}">-</td><td id="sm${i}">-</td>
+  <td><button class="b sm" onclick="offAdj(${i},-.5)">−</button> <span id="so${i}">-</span> <button class="b sm" onclick="offAdj(${i},.5)">+</button></td>
+  <td><input type="range" min="-40" max="40" value="0" id="st${i}" oninput="svTest(${i},this.value)" ondblclick="this.value=0;svTest(${i},0)"></td><td id="sa${i}">-</td><td id="sk${i}">-</td></tr>`;
+  $('svTab').tBodies[0].innerHTML=h;h='';
+  for(let m=1;m<=6;m++)h+=`<tr><td>${m}</td><td id="mr${m}">-</td><td id="ma${m}">-</td><td id="mt${m}">-</td>
+  <td>${[-5,-1,1,5].map(d=>`<button class="b sm" onclick="armCal('jogm&m=${m}&d=${d}')">${d>0?'+':''}${d}</button>`).join(' ')}</td>
+  <td><button class="b sm" onclick="armCal('wiggle&m=${m}')">Wiggle</button></td>
+  <td><button class="b sm" onclick="twoTap(this,()=>armCal('to&m=${m}&v=155'))">To middle 155</button></td></tr>`;$('amTab').tBodies[0].innerHTML=h;h='';
+  for(let j=1;j<=6;j++)h+=`<tr><td>${JN[j-1]}</td><td id="jm${j}">-</td><td id="js${j}">-</td><td id="jz${j}">-</td>
+  <td>${[-5,-1,1,5].map(d=>`<button class="b sm" onclick="armCal('jogj&j=${j}&d=${d}')">${d>0?'+':''}${d}</button>`).join(' ')}</td>
+  <td><button class="b sm" onclick="armCal('flip&j=${j}')">Flip</button> <button class="b sm" onclick="twoTap(this,()=>armCal('zeroone&j=${j}'))">Zero here</button></td></tr>`;
+  $('ajTab').tBodies[0].innerHTML=h;}
+function svTest(i,v){if(!S||S.mode!==4){flash('svMsg','turn Studio on first',true);return}chSv('studio?id='+i+'&delta='+v)}
+function offAdj(i,d){const cur=S&&S.servos?S.servos[i-1][2]:0;api('studio?id='+i+'&off='+(cur+d).toFixed(2))}
+function toggleStudio(){api('mode?m='+(S&&S.mode===4?'studiooff':'studio'));for(let i=1;i<=12;i++)$('st'+i).value=0}
+function setMap(){const v=$('mapIn').value.trim();if(!/^[1-6]{6}$/.test(v)||new Set(v).size!==6){flash('calMsg','six different digits 1..6, e.g. 123456',true);return}armCal('map&v='+v)}
+
+function saveWifi(){api('wifi?ss='+encodeURIComponent($('wSs').value.trim())+($('wSp').value?'&sp='+encodeURIComponent($('wSp').value):''));
+  flash('driveMsg','restarting…');setTimeout(()=>location.reload(),9000)}
+
+$('shD').oninput=()=>$('shDO').value=$('shD').value+' cm';$('shH').oninput=()=>$('shHO').value=$('shH').value+' mm';
+let touchSq=0;$('sqz').oninput=()=>{$('sqzO').value=$('sqz').value+' mA';touchSq=Date.now()};
+$('sqz').onchange=()=>api('odo?squeeze='+$('sqz').value);
+function runShow(i){api('show?i='+i+'&d='+($('shD').value*10)+'&h='+$('shH').value).then(j=>{if(j&&j.ok===false)flash('showMsg',j.why,true);else flash('showMsg','running - STOP or Stop ends it')})}
+
+/* ---------- state ---------- */
+const rttHist=[];
+function upd(){if(!S)return;const a=S.arm||{};
+  const lk=$('cLink');if(a.online){lk.textContent='arm '+a.rtt.toFixed(1)+' ms';lk.className='chip ok'}else{lk.textContent=a.paired?'arm: lost':'arm: searching';lk.className='chip bad'}
+  $('cMode').textContent=S.mode_name+(S.stepping?' · stepping':'');$('cMode').className='chip'+(S.mode===5?' warn':'');
+  const AM=['limp','hold','follow','STOP'],FT=['','board silent','too hot','stuck','limit'];
+  const ac=$('cArm');ac.textContent=a.online?('arm '+AM[a.mode]+(a.cal?(a.mode===0||a.mode===3?' · tap to enable':''):' · not calibrated')+(a.limit?' · limit: '+a.limit:'')):'-';ac.className='chip'+(a.online&&(!a.cal||a.mode===3||a.limit)?' warn':'');
+  $('armModeTxt').textContent=a.online?('mode '+AM[a.mode]+(a.fault?' · last stop: '+FT[a.fault]+(a.fault_motor?' (motor '+a.fault_motor+')':''):'')+(a.limit?' · limit: '+a.limit:'')):'arm not connected';
+  $('bWalk').textContent='Walk: '+(S.mode===1?'on':'off');$('bWalk').classList.toggle('on',S.mode===1);walkOn=S.mode===1;
+  if(Date.now()-touchH>1500){$('height').value=Math.round(S.height);$('heightO').value=Math.round(S.height)}
+  $('driveMsg').textContent='speed '+S.v[0]+' / '+S.v[1]+' mm/s, turn '+S.v[2]+' rad/s · height '+S.height+' mm';
+  if(Date.now()-touchJ>1500&&a.target&&tab==='arm')setJointSliders(a.target);
+  $('showTxt').textContent=S.show?S.show_text:(S.holding?'holding it':'ready');$('showBar').style.width=(S.show?Math.min(100,100*(S.show===13?6:S.show)/12):0)+'%';
+  document.querySelectorAll('#showList .tile').forEach(t=>t.classList.toggle('on',+t.dataset.i===S.show_idx));
+  if(Date.now()-touchSq>2000&&S.squeeze){$('sqz').value=S.squeeze;$('sqzO').value=S.squeeze+' mA'}
+  /* pick */
+  $('pickState').textContent=S.pick_text||'-';
+  if(S.pick_err)flash('pickMsg','arm refused: '+S.pick_err,true);
+  if(document.activeElement!==$('odoF'))$('odoF').value=S.odo_k[0];if(document.activeElement!==$('odoT'))$('odoT').value=S.odo_k[1];
+  $('odoTxt').textContent='walked '+S.odo[0]+' / '+S.odo[1]+' mm, turned '+(S.odo[2]/D2R).toFixed(0)+'°';
+  /* dance */
+  document.querySelectorAll('#danceList .tile').forEach(t=>t.classList.toggle('on',+t.dataset.i===S.dance));
+  document.querySelectorAll('#animList .tile').forEach(t=>t.classList.toggle('on',+t.dataset.i===S.anim));
+  $('danceBar').style.width=(S.dance>=0&&S.dance_len?100*S.dance_t/S.dance_len:0)+'%';
+  if(S.dance>=0&&!a.online)flash('danceMsg','dancing without the arm (not connected)',true);
+  /* studio */
+  $('bStudio').textContent='Studio: '+(S.mode===4?'on':'off');$('bStudio').classList.toggle('on',S.mode===4);
+  if(S.servos)S.servos.forEach((v,k)=>{const i=k+1;$('sc'+i).textContent=v[0].toFixed(1);$('sm'+i).textContent=v[1].toFixed(1);$('so'+i).textContent=v[2].toFixed(1);
+    $('sa'+i).textContent=v[4];$('sk'+i).textContent=v[5];$('sa'+i).style.color=v[4]>1000?'var(--bad)':'';$('sk'+i).style.color=v[5]>60?'var(--bad)':''});
+  if(a.motor)for(let m=1;m<=6;m++){$('mr'+m).textContent=a.motor[m-1].toFixed(1);$('ma'+m).textContent=a.mA[m-1].toFixed(0);$('mt'+m).textContent=a.temp[m-1]}
+  const cl=a.calib;if(cl&&cl.valid){for(let j=1;j<=6;j++){$('jm'+j).textContent=cl.map[j-1];$('js'+j).textContent=cl.sign[j-1]>0?'+':'−';$('jz'+j).textContent=cl.zero[j-1].toFixed(1)}
+    if(document.activeElement!==$('mapIn'))$('mapIn').value=cl.map.join('');
+    ['curA','curG','spd'].forEach((id,k)=>{if(document.activeElement!==$(id))$(id).value=[cl.cur,cl.grip,cl.speed][k]});
+    $('calMsg').textContent=a.cal?'calibrated':'not calibrated yet: the arm will not follow poses until the zeros are set';}
+  /* link */
+  if(a.online){rttHist.push(a.rtt);if(rttHist.length>120)rttHist.shift()}
+  $('rtt').textContent=a.online?a.rtt.toFixed(2)+' ms':'-';$('rttMM').textContent=a.online?'min '+a.rtt_min.toFixed(2)+' · max '+a.rtt_max.toFixed(2)+' ms':'';
+  const kv=[['paired',a.paired?'yes':'no'],['online',a.online?'yes':'no'],['arm MAC',a.mac],['last state',a.age+' ms ago'],['sent / failed',a.tx+' / '+a.tx_fail],
+    ['states received',a.states],['arm got / missed',a.rx_ok+' / '+a.rx_lost],['signal at dog',a.rssi_dog+' dBm'],['signal at arm',a.rssi_arm+' dBm'],
+    ['arm modules',a.online?((a.boards&1?'base ok':'base silent')+' · '+(a.boards&2?'wrist ok':'wrist silent')):'-'],['hotspot',S.ssid+' · '+S.clients+' client(s)']];
+  const ro=S.router||{};$('wifiKv').innerHTML=`<div>router</div><div>${ro.ssid?ro.ssid+(ro.ip?' · <b>http://'+ro.ip+'</b>':' · not connected'):'none (hotspot only)'}</div><div>channel</div><div>${ro.ch} (ESP-NOW + hotspot)</div>`;
+  if(document.activeElement!==$('wSs')&&!$('wSs').dataset.set){$('wSs').value=ro.ssid||'';$('wSs').dataset.set=1}
+  $('linkKv').innerHTML=kv.map(([k,v])=>`<div>${k}</div><div>${v}</div>`).join('');}
+function drawRtt(){const cv=$('rttCv');if(!cv.offsetParent)return;const {c,w,h}=fit(cv);c.clearRect(0,0,w,h);if(rttHist.length<2)return;
+  const mx=Math.max(5,...rttHist)*1.15;c.strokeStyle='#1a1e27';for(let v=0;v<mx;v+=1){const y=h-v/mx*h;c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}
+  c.strokeStyle='#ffc83d';c.lineWidth=2;c.beginPath();rttHist.forEach((v,i)=>{const x=i/(119)*w,y=h-v/mx*h;i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();
+  c.fillStyle='#8b93a5';c.font='11px system-ui';c.fillText(mx.toFixed(0)+' ms',4,12);}
+function draw(){if(tab==='drive')joyDraw();if(tab==='arm'){drawSide();drawTop()}if(tab==='pick')drawMap();if(tab==='link')drawRtt();}
+async function poll(){const t0=Date.now();try{const r=await fetch('/api/state'+(tab==='studio'?'?s=1':''),{cache:'no-store'});S=await r.json();lastErr=0;upd();draw();}
+  catch(e){if(++lastErr>2){$('cLink').textContent='dog: no answer';$('cLink').className='chip bad'}}
+  setTimeout(poll,Math.max(40,(tab==='arm'||tab==='pick'?120:200)-(Date.now()-t0)));}
+buildStudio();loadMoves();fitAll();poll();
+</script>
+</body>
+</html>

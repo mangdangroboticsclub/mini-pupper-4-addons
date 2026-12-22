@@ -1,0 +1,235 @@
+{
+ "parts": {
+  "unoq_cover_base_with_post": {
+   "colour": "yellow",
+   "qty": 1,
+   "bed_mm": [
+    63.0,
+    79.0,
+    59.9
+   ],
+   "grams": 21.7,
+   "watertight": true,
+   "bodies": 1,
+   "how": "as it sits on the robot: skirt down, post up. SUPPORTS ON, build plate only. 4 walls. Print it alone",
+   "source": "new: UNO Q cover + arm base + post in one, top 2.5 mm"
+  },
+  "arm_bridge": {
+   "colour": "yellow",
+   "qty": 1,
+   "bed_mm": [
+    48.7,
+    19.0,
+    4.4
+   ],
+   "grams": 3.1,
+   "watertight": true,
+   "bodies": 1,
+   "how": "flat, bearing cup up, 100 % infill",
+   "source": "new: fits the post behind the motor"
+  },
+  "upper_inner_b": {
+   "colour": "black",
+   "qty": 1,
+   "bed_mm": [
+    31.6,
+    97.6,
+    13.1
+   ],
+   "grams": 11.2,
+   "watertight": true,
+   "bodies": 1,
+   "how": "ring face on the bed, post up, 4 walls",
+   "source": "v10: 31.6 mm wide (was 35.6), 66 mm between the joints"
+  },
+  "upper_cap_esp_b": {
+   "colour": "black",
+   "qty": 1,
+   "bed_mm": [
+    31.6,
+    97.6,
+    5.5
+   ],
+   "grams": 7.0,
+   "watertight": true,
+   "bodies": 1,
+   "how": "flat, the four board posts up",
+   "source": "v10: 31.6 mm wide, cap screws and board posts moved"
+  },
+  "hub_badge": {
+   "colour": "yellow",
+   "qty": 1,
+   "bed_mm": [
+    21.6,
+    21.6,
+    1.2
+   ],
+   "grams": 0.5,
+   "watertight": true,
+   "bodies": 1,
+   "how": "flat; glue into the cap recess (optional)",
+   "source": "same file as in PUPPER_ARM_LONG"
+  },
+  "rod_screw": {
+   "colour": "black",
+   "qty": 1,
+   "bed_mm": [
+    72.0,
+    6.4,
+    6.0
+   ],
+   "grams": 2.0,
+   "watertight": true,
+   "bodies": 1,
+   "how": "flat side on the bed, 100 % infill",
+   "source": "v8: 9 mm shorter"
+  },
+  "forearm_yoke": {
+   "colour": "black",
+   "qty": 1,
+   "bed_mm": [
+    45.4,
+    83.6,
+    15.4
+   ],
+   "grams": 12.0,
+   "watertight": true,
+   "bodies": 1,
+   "how": "flat side on the bed (the blade is flush with it; the bearing pocket opens upward), no supports, 4 walls, 30 % infill",
+   "source": "v8: 8 mm shorter (52 mm), thin half-ring"
+  },
+  "wrist_cap": {
+   "colour": "yellow",
+   "qty": 1,
+   "bed_mm": [
+    46.2,
+    25.6,
+    19.7
+   ],
+   "grams": 3.6,
+   "watertight": true,
+   "bodies": 1,
+   "how": "flat side (the lap tongue) on the bed, no supports, 100 % infill",
+   "source": "v8: thin half-ring"
+  },
+  "jaw_lower_ring": {
+   "colour": "yellow",
+   "qty": 1,
+   "bed_mm": [
+    24.6,
+    73.4,
+    29.0
+   ],
+   "grams": 6.9,
+   "watertight": true,
+   "bodies": 1,
+   "how": "arm flat on the bed; SUPPORT under the round hub only (build plate only); 4 walls",
+   "source": "v9: dragon lower jaw with teeth, goes on the motor ring"
+  },
+  "jaw_upper_horn": {
+   "colour": "yellow",
+   "qty": 1,
+   "bed_mm": [
+    44.1,
+    79.0,
+    29.0
+   ],
+   "grams": 15.0,
+   "watertight": true,
+   "bodies": 1,
+   "how": "arm flat on the bed, horn pocket up, no supports, 4 walls",
+   "source": "v9: dragon upper jaw with teeth, brow, eyes and two horns, goes on the round horn"
+  }
+ },
+ "plates": {
+  "session_1_black.stl": {
+   "parts": [
+    "upper_inner_b",
+    "upper_cap_esp_b",
+    "forearm_yoke",
+    "rod_screw"
+   ],
+   "size_mm": [
+    196,
+    98,
+    15
+   ],
+   "min_gap_mm": 5.0
+  },
+  "session_2_yellow_small_parts.stl": {
+   "parts": [
+    "jaw_upper_horn",
+    "jaw_lower_ring",
+    "wrist_cap",
+    "hub_badge",
+    "arm_bridge"
+   ],
+   "size_mm": [
+    205,
+    79,
+    29
+   ],
+   "min_gap_mm": 5.0
+  }
+ },
+ "levels": {
+  "cover_top": 13.9,
+  "horn_seat": 15.4,
+  "shoulder_axis": 42.300000000000004,
+  "bridge_top": 67.7
+ },
+ "turn_axis_xy": [
+  8.0,
+  0.9
+ ],
+ "cover_screws": [
+  [
+   23.5,
+   36.4
+  ],
+  [
+   -23.5,
+   36.4
+  ],
+  [
+   23.5,
+   -34.6
+  ],
+  [
+   -23.5,
+   -34.6
+  ]
+ ],
+ "lengths": {
+  "upper_arm": 66.0,
+  "elbow_to_finger_pivot": 52.0,
+  "finger_pivot_to_tip": 66.0,
+  "roll_axis_offset": 23.3
+ },
+ "limits": {
+  "yaw": [
+   -90.0,
+   90.0
+  ],
+  "sh": [
+   -15.0,
+   110.0
+  ],
+  "flex": [
+   15.0,
+   105.0
+  ],
+  "roll": [
+   -90.0,
+   90.0
+  ],
+  "finger": [
+   -10.0,
+   140.0
+  ],
+  "grip": [
+   9.5,
+   80.0
+  ]
+ }
+}

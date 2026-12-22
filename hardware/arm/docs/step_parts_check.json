@@ -1,0 +1,122 @@
+{
+ "unoq_cover_base_with_post": {
+  "colour": "yellow",
+  "solids": 1,
+  "volume_mm3": 17510.5,
+  "volume_source": 17510.5,
+  "size_mm": [
+   63.0,
+   79.0,
+   59.9
+  ],
+  "valid": true
+ },
+ "arm_bridge": {
+  "colour": "yellow",
+  "solids": 1,
+  "volume_mm3": 2503.6,
+  "volume_source": 2503.6,
+  "size_mm": [
+   48.7,
+   19.0,
+   4.4
+  ],
+  "valid": true
+ },
+ "upper_inner_b": {
+  "colour": "black",
+  "solids": 1,
+  "volume_mm3": 10054.4,
+  "volume_source": 10054.4,
+  "size_mm": [
+   31.6,
+   97.6,
+   13.1
+  ],
+  "valid": true
+ },
+ "upper_cap_esp_b": {
+  "colour": "black",
+  "solids": 1,
+  "volume_mm3": 5605.8,
+  "volume_source": 5605.8,
+  "size_mm": [
+   31.6,
+   97.6,
+   5.5
+  ],
+  "valid": true
+ },
+ "hub_badge": {
+  "colour": "yellow",
+  "solids": 1,
+  "volume_mm3": 439.7,
+  "volume_source": 439.7,
+  "size_mm": [
+   21.6,
+   21.6,
+   1.2
+  ],
+  "valid": true
+ },
+ "rod_screw": {
+  "colour": "black",
+  "solids": 1,
+  "volume_mm3": 1578.5,
+  "volume_source": 1578.5,
+  "size_mm": [
+   72.0,
+   6.5,
+   6.0
+  ],
+  "valid": true
+ },
+ "forearm_yoke": {
+  "colour": "black",
+  "solids": 1,
+  "volume_mm3": 11394.7,
+  "volume_source": 11394.7,
+  "size_mm": [
+   45.4,
+   83.6,
+   15.4
+  ],
+  "valid": true
+ },
+ "wrist_cap": {
+  "colour": "yellow",
+  "solids": 1,
+  "volume_mm3": 2910.5,
+  "volume_source": 2910.5,
+  "size_mm": [
+   46.2,
+   25.6,
+   19.7
+  ],
+  "valid": true
+ },
+ "jaw_lower_ring": {
+  "colour": "yellow",
+  "solids": 1,
+  "volume_mm3": 6190.5,
+  "volume_source": 6190.5,
+  "size_mm": [
+   24.6,
+   73.4,
+   29.0
+  ],
+  "valid": true
+ },
+ "jaw_upper_horn": {
+  "colour": "yellow",
+  "solids": 1,
+  "volume_mm3": 13476.1,
+  "volume_source": 13476.1,
+  "size_mm": [
+   44.1,
+   79.0,
+   29.0
+  ],
+  "valid": true
+ }
+}

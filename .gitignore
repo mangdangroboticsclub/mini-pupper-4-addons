@@ -1,0 +1,8 @@
+build/
+sdkconfig
+sdkconfig.old
+tools/*
+!tools/*.c
+!tools/cases.txt
+__pycache__/
+hardware/arm/cad_source/out/
